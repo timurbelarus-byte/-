@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>МОНИТОРИНГ БАНДЫ ОДНОКЛАССНИКИ | 46.174.50.145:27020</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts с поддержкой кириллицы -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;700&family=Russo+One&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-dark: #070708;
+      --bg-card: rgba(16, 13, 12, 0.78);
+      --orange-main: #ff5e00;
+      --orange-bright: #ff7b00;
+      --orange-deep: #ff3d00;
+      --glow-intensity: 1;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-dark);
+      color: #ffffff;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Текстура угольного гранж-фона с оранжевыми акцентами */
+    body {
+      background-image:
+        radial-gradient(ellipse 65% 45% at 15% 10%, rgba(255, 94, 0, calc(0.16 * var(--glow-intensity))), transparent 70%),
+        radial-gradient(ellipse 55% 40% at 88% 20%, rgba(255, 61, 0, calc(0.14 * var(--glow-intensity))), transparent 70%),
+        radial-gradient(ellipse 60% 50% at 50% 95%, rgba(255, 123, 0, calc(0.12 * var(--glow-intensity))), transparent 70%),
+        linear-gradient(180deg, #070708 0%, #0d0a08 50%, #070708 100%);
+      background-attachment: fixed;
+    }
+
+    /* Шрифт заголовков в дерзком гранж-стиле */
+    .font-display {
+      font-family: 'Russo One', 'Oswald', sans-serif;
+      letter-spacing: 0.03em;
+    }
+
+    .font-cond {
+      font-family: 'Oswald', sans-serif;
+      letter-spacing: 0.04em;
+    }
+
+    /* Наклонённый заголовок как на референсе */
+    .hero-title-white {
+      display: inline-block;
+      transform: skewX(-10deg) rotate(-1.5deg);
+      color: #ffffff;
+      text-shadow:
+        0 4px 0 #1a0c04,
+        0 8px 25px rgba(255, 94, 0, calc(0.45 * var(--glow-intensity))),
+        0 0 40px rgba(255, 255, 255, calc(0.18 * var(--glow-intensity)));
+      -webkit-text-stroke: 1px rgba(255, 255, 255, 0.25);
+    }
+
+    .hero-title-orange {
+      display: inline-block;
+      transform: skewX(-12deg) rotate(-1.5deg);
+      background: linear-gradient(180deg, #ffae00 0%, #ff6a00 48%, #ff3300 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 5px 0 rgba(20, 8, 0, 0.95))
+              drop-shadow(0 0 calc(24px * var(--glow-intensity)) rgba(255, 94, 0, 0.65));
+    }
+
+    /* Декоративные оранжевые мазки кисти */
+    .brush-stroke {
+      position: absolute;
+      pointer-events: none;
+      background: linear-gradient(90deg, transparent, #ff5e00, #ff7b00, transparent);
+      border-radius: 999px;
+      opacity: calc(0.45 * var(--glow-intensity));
+      filter: blur(0.4px);
+    }
+
+    /* Полноэкранный Canvas для искр */
+    #embers-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    /* Плавающие фоновые элементы */
+    .floating-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .floater {
+      position: absolute;
+      color: #ff6a00;
+      will-change: transform, opacity;
+      animation: floatDrift 18s ease-in-out infinite;
+    }
+
+    /* Переливающиеся оранжевые волны на фоне */
+    .waves-layer {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+      opacity: calc(1 * var(--glow-intensity));
+      mix-blend-mode: screen;
+      transition: opacity 0.4s ease;
+    }
+
+    .waves-svg {
+      position: absolute;
+      bottom: -3%;
+      left: 0;
+      width: 200%;
+      height: 68vh;
+      min-height: 360px;
+      max-height: 700px;
+      filter:
+        drop-shadow(0 -12px 36px rgba(255, 94, 0, 0.55))
+        drop-shadow(0 0 54px rgba(255, 136, 0, 0.38));
+    }
+
+    .wave-track {
+      transform-box: view-box;
+      will-change: transform, opacity;
+    }
+
+    .wave-1 {
+      animation: waveDriftLeft 22s linear infinite, wavePulse 7.5s ease-in-out infinite;
+    }
+
+    .wave-2 {
+      animation: waveDriftRight 17s linear infinite, wavePulse 5.8s ease-in-out infinite -2s;
+    }
+
+    .wave-3 {
+      animation: waveDriftLeft 12.5s linear infinite, wavePulse 8.4s ease-in-out infinite -4s;
+    }
+
+    .wave-top {
+      position: absolute;
+      top: -14%;
+      left: -10%;
+      width: 120%;
+      height: 52vh;
+      min-height: 260px;
+      transform: rotate(180deg);
+      opacity: 0.72;
+      filter: blur(14px) saturate(1.4);
+      animation: waveDriftRight 28s linear infinite, wavePulse 9s ease-in-out infinite;
+    }
+
+    @keyframes waveDriftLeft {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    @keyframes waveDriftRight {
+      0% { transform: translateX(-50%); }
+      100% { transform: translateX(0); }
+    }
+
+    @keyframes wavePulse {
+      0%, 100% { opacity: 0.65; }
+      50% { opacity: 1; }
+    }
+
+    .waves-svg {
+      position: absolute;
+      bottom: -2%;
+      left: 0;
+      width: 100%;
+      height: 55vh;
+      min-height: 280px;
+      max-height: 560px;
+      filter: drop-shadow(0 0 28px rgba(255, 94, 0, 0.35));
+    }
+
+    .wave-track {
+      transform-box: view-box;
+      will-change: transform, opacity;
+    }
+
+    .wave-1 {
+      animation: waveDriftLeft 24s linear infinite, wavePulse 9s ease-in-out infinite;
+    }
+
+    .wave-2 {
+      animation: waveDriftRight 19s linear infinite, wavePulse 7s ease-in-out infinite -2s;
+    }
+
+    .wave-3 {
+      animation: waveDriftLeft 14s linear infinite, wavePulse 11s ease-in-out infinite -4s;
+    }
+
+    .wave-top {
+      position: absolute;
+      top: -18%;
+      left: -10%;
+      width: 120%;
+      height: 45vh;
+      min-height: 220px;
+      transform: rotate(180deg);
+      opacity: 0.45;
+      filter: blur(18px);
+      animation: waveDriftRight 32s linear infinite;
+    }
+
+    @keyframes waveDriftLeft {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    @keyframes waveDriftRight {
+      0% { transform: translateX(-50%); }
+      100% { transform: translateX(0); }
+    }
+
+    @keyframes wavePulse {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 0.9; }
+    }
+
+    @keyframes floatDrift {
+      0% {
+        transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+        opacity: 0.08;
+      }
+      50% {
+        transform: translate3d(24px, -32px, 0) rotate(12deg) scale(1.08);
+        opacity: 0.22;
+      }
+      100% {
+        transform: translate3d(-12px, -64px, 0) rotate(-6deg) scale(0.95);
+        opacity: 0.08;
+      }
+    }
+
+    /* Карточка с тёмным стеклом, неоновой оранжевой обводкой и бегущим бликом */
+    .neon-card {
+      position: relative;
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 1.25rem;
+      overflow: hidden;
+      box-shadow:
+        0 18px 45px rgba(0, 0, 0, 0.7),
+        0 0 calc(28px * var(--glow-intensity)) rgba(255, 94, 0, 0.16),
+        inset 0 1px 0 rgba(255, 160, 80, 0.22);
+      border: 1px solid rgba(255, 102, 0, 0.42);
+    }
+
+    /* Переливающаяся рамка (shimmer conic-gradient) */
+    .neon-card-shimmer::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: 1.25rem;
+      padding: 1.5px;
+      background: conic-gradient(
+        from var(--angle, 0deg),
+        transparent 0deg,
+        rgba(255, 94, 0, 0.05) 60deg,
+        rgba(255, 145, 0, 0.95) 110deg,
+        rgba(255, 230, 180, 0.9) 130deg,
+        rgba(255, 61, 0, 0.85) 160deg,
+        transparent 210deg,
+        transparent 360deg
+      );
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      animation: rotateBorder 6.5s linear infinite;
+      pointer-events: none;
+      opacity: calc(0.95 * var(--glow-intensity));
+    }
+
+    @property --angle {
+      syntax: '<angle>';
+      initial-value: 0deg;
+      inherits: false;
+    }
+
+    @keyframes rotateBorder {
+      to {
+        --angle: 360deg;
+      }
+    }
+
+    /* Огненный пульсирующий индикатор ONLINE */
+    .pulse-fire {
+      position: relative;
+      background: #ff5e00;
+      box-shadow: 0 0 12px #ff5e00, 0 0 24px #ff3d00;
+    }
+    .pulse-fire::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 9999px;
+      border: 2px solid #ff7b00;
+      animation: firePing 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+    @keyframes firePing {
+      0% { transform: scale(0.9); opacity: 0.95; }
+      75%, 100% { transform: scale(2.1); opacity: 0; }
+    }
+
+    /* Огненный прогресс-бар слотов */
+    .slot-bar-fill {
+      background: linear-gradient(90deg, #ff3d00 0%, #ff6a00 45%, #ffae00 100%);
+      background-size: 200% 100%;
+      animation: shimmerBar 3s linear infinite;
+      box-shadow: 0 0 16px rgba(255, 94, 0, 0.65);
+    }
+    @keyframes shimmerBar {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+
+    /* Кнопки */
+    .btn-fire {
+      background: linear-gradient(135deg, #ff7b00 0%, #ff4500 100%);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(255, 78, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+    .btn-fire:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(255, 94, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      filter: brightness(1.08);
+    }
+    .btn-fire:active {
+      transform: translateY(0);
+    }
+
+    .btn-dark {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 115, 0, 0.38);
+      color: #ffe3cc;
+      transition: all 0.18s ease;
+    }
+    .btn-dark:hover {
+      background: rgba(255, 94, 0, 0.18);
+      border-color: rgba(255, 140, 0, 0.85);
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(255, 94, 0, 0.28);
+    }
+
+    /* Плавный скроллбар */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0a0807;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 94, 0, 0.45);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 123, 0, 0.8);
+    }
+
+    /* Анимация уведомлений */
+    @keyframes toastIn {
+      0% { opacity: 0; transform: translateY(16px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-item {
+      animation: toastIn 0.25s ease forwards;
+    }
+
+    /* Подсветка строки игрока */
+    .player-row {
+      transition: background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .player-row:hover {
+      background-color: rgba(255, 94, 0, 0.09);
+      box-shadow: inset 3px 0 0 #ff6a00;
+    }
+  </style>
+</head>
+<body class="relative min-h-screen antialiased selection:bg-orange-500/40 selection:text-white">
+
+  <!-- Переливающиеся оранжевые волны на фоне -->
+  <div id="waves-layer" class="waves-layer" aria-hidden="true">
+    <!-- Яркая верхняя переливающаяся волна-аура -->
+    <svg class="wave-top" viewBox="0 0 2400 320" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="waveGradTop" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#ff3d00" stop-opacity="0.22" />
+          <stop offset="28%" stop-color="#ff6a00" stop-opacity="0.78" />
+          <stop offset="55%" stop-color="#ffbe0b" stop-opacity="0.62" />
+          <stop offset="82%" stop-color="#ff4d00" stop-opacity="0.72" />
+          <stop offset="100%" stop-color="#ff3d00" stop-opacity="0.22" />
+        </linearGradient>
+      </defs>
+      <path fill="url(#waveGradTop)" d="M0,150 C200,265 400,45 600,150 C800,255 1000,55 1200,150 C1400,265 1600,45 1800,150 C2000,255 2200,55 2400,150 L2400,320 L0,320 Z"></path>
+    </svg>
+
+    <!-- Основные многослойные нижние волны -->
+    <svg class="waves-svg" viewBox="0 0 2400 360" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="waveGrad1" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#ff3300" stop-opacity="0.32" />
+          <stop offset="22%" stop-color="#ff6a00" stop-opacity="0.72" />
+          <stop offset="48%" stop-color="#ffb703" stop-opacity="0.55" />
+          <stop offset="74%" stop-color="#ff4500" stop-opacity="0.78" />
+          <stop offset="100%" stop-color="#ff3300" stop-opacity="0.32" />
+        </linearGradient>
+        <linearGradient id="waveGrad2" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#ff5500" stop-opacity="0.45" />
+          <stop offset="30%" stop-color="#ff9e00" stop-opacity="0.78" />
+          <stop offset="60%" stop-color="#ff3d00" stop-opacity="0.68" />
+          <stop offset="85%" stop-color="#ffc300" stop-opacity="0.74" />
+          <stop offset="100%" stop-color="#ff5500" stop-opacity="0.45" />
+        </linearGradient>
+        <linearGradient id="waveGrad3" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ff8c00" stop-opacity="0.82" />
+          <stop offset="45%" stop-color="#ff5500" stop-opacity="0.58" />
+          <stop offset="100%" stop-color="#ff2a00" stop-opacity="0.38" />
+        </linearGradient>
+      </defs>
+
+      <!-- Слой 1: дальняя насыщенная волна -->
+      <g class="wave-track wave-1">
+        <path fill="url(#waveGrad1)" stroke="rgba(255, 166, 0, 0.55)" stroke-width="2" d="M0,145 C180,55 360,245 600,145 C840,45 1020,240 1200,145 C1380,55 1560,245 1800,145 C2040,45 2220,240 2400,145 L2400,360 L0,360 Z"></path>
+      </g>
+
+      <!-- Слой 2: средняя переливающаяся волна с ярким гребнем -->
+      <g class="wave-track wave-2">
+        <path fill="url(#waveGrad2)" stroke="rgba(255, 200, 70, 0.85)" stroke-width="2.6" d="M0,195 C200,105 400,285 600,190 C800,95 1000,280 1200,195 C1400,105 1600,285 1800,190 C2000,95 2200,280 2400,195 L2400,360 L0,360 Z"></path>
+      </g>
+
+      <!-- Слой 3: ближняя огненная волна -->
+      <g class="wave-track wave-3">
+        <path fill="url(#waveGrad3)" stroke="rgba(255, 230, 140, 0.9)" stroke-width="2.2" d="M0,248 C180,185 360,315 600,240 C840,165 1020,310 1200,248 C1380,185 1560,315 1800,240 C2040,165 2220,310 2400,248 L2400,360 L0,360 Z"></path>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Полноэкранный Canvas для огненных искр -->
+  <canvas id="embers-canvas"></canvas>
+
+  <!-- Плавающие неоново-оранжевые декоративные элементы (без белых значков и силуэтов) -->
+  <div id="floating-layer" class="floating-layer" aria-hidden="true">
+    <svg class="floater" style="top: 12%; left: 5%; width: 64px; animation-duration: 18s; animation-delay: -4s;" viewBox="0 0 100 100" fill="none">
+      <polygon points="50,8 90,30 90,70 50,92 10,70 10,30" stroke="currentColor" stroke-width="5" fill="rgba(255,94,0,0.12)"/>
+    </svg>
+    <svg class="floater" style="bottom: 14%; right: 5%; width: 78px; animation-duration: 21s; animation-delay: -7s;" viewBox="0 0 100 100" fill="none">
+      <circle cx="50" cy="50" r="34" stroke="currentColor" stroke-width="4" stroke-dasharray="16 10"/>
+      <circle cx="50" cy="50" r="14" fill="rgba(255,123,0,0.28)"/>
+    </svg>
+    <div class="floater" style="top: 40%; right: 10%; width: 14px; height: 14px; border-radius: 999px; background: #ffae00; box-shadow: 0 0 28px 10px rgba(255,123,0,0.65); animation-duration: 14s;"></div>
+    <div class="floater" style="bottom: 28%; left: 11%; width: 18px; height: 18px; border-radius: 4px; transform: rotate(45deg); border: 2px solid #ff6a00; box-shadow: 0 0 18px rgba(255,94,0,0.5); animation-duration: 19s; animation-delay: -6s;"></div>
+  </div>
+
+  <!-- Основной контейнер приложения -->
+  <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-9 space-y-6">
+
+    <!-- ШАПКА В ДУХЕ РЕФЕРЕНСА -->
+    <header class="relative text-center pt-2 pb-4 select-none">
+      <div class="brush-stroke w-44 sm:w-72 h-1.5 left-1/2 -translate-x-1/2 top-0 rotate-[-2deg]"></div>
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-orange-500/15 border border-orange-500/40 text-orange-300 text-xs font-semibold tracking-widest uppercase mb-3 shadow-[0_0_20px_rgba(255,94,0,0.25)]">
+        <span class="w-2 h-2 rounded-full pulse-fire"></span>
+        <span id="mode-badge">ДЕМО-СИМУЛЯЦИЯ • ЖИВЫЕ ТАЙМЕРЫ</span>
+      </div>
+
+      <h1 class="font-display leading-[0.95] flex flex-col items-center justify-center">
+        <span class="hero-title-white text-4xl sm:text-6xl md:text-7xl tracking-tight">МОНИТОРИНГ БАНДЫ</span>
+        <span class="hero-title-orange text-3xl sm:text-5xl md:text-6xl -mt-1 sm:-mt-2">ОДНОКЛАССНИКИ</span>
+      </h1>
+
+      <div class="brush-stroke w-56 sm:w-96 h-1 left-1/2 -translate-x-1/2 bottom-1 rotate-[-1.5deg]"></div>
+      <p class="mt-3 text-sm sm:text-base text-orange-100/70 max-w-xl mx-auto">
+        Отслеживание онлайна, времени сессий и избранных игроков на сервере в реальном времени
+      </p>
+    </header>
+
+    <!-- ПАНЕЛЬ БЫСТРЫХ ДЕЙСТВИЙ И ЭФФЕКТОВ -->
+    <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 neon-card rounded-2xl">
+      <div class="flex flex-wrap items-center gap-4 text-sm">
+        <label class="inline-flex items-center gap-2.5 cursor-pointer group">
+          <input id="toggle-embers" type="checkbox" checked class="sr-only peer" />
+          <div class="w-10 h-5 rounded-full bg-zinc-800 border border-orange-500/40 peer-checked:bg-orange-600 relative transition-colors">
+            <div class="w-3.5 h-3.5 rounded-full bg-white shadow absolute top-[2px] left-[3px] peer-checked:translate-x-5 transition-transform"></div>
+          </div>
+          <span class="text-orange-100/90 group-hover:text-white transition-colors font-medium">Искры и огоньки</span>
+        </label>
+
+        <div class="flex items-center gap-2">
+          <span class="text-orange-100/70 text-xs sm:text-sm">Свечение:</span>
+          <input id="glow-range" type="range" min="0.2" max="1.6" step="0.1" value="1" class="w-24 sm:w-28 accent-orange-500 cursor-pointer" />
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-open-api" class="btn-dark px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-orange-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          Настройки API
+        </button>
+      </div>
+    </div>
+
+    <!-- ГЛАВНАЯ КАРТОЧКА СЕРВЕРА -->
+    <section class="neon-card neon-card-shimmer p-5 sm:p-7">
+      <!-- Угловые акценты -->
+      <div class="brush-stroke w-28 h-1 -left-4 top-6 rotate-[-12deg]"></div>
+      <div class="brush-stroke w-32 h-1 -right-4 bottom-6 rotate-[-8deg]"></div>
+
+      <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <!-- Левая часть: название, статус, IP -->
+        <div class="space-y-3 min-w-0">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/20 border border-orange-500/60 text-orange-300 text-xs font-bold tracking-wider uppercase">
+              <span class="w-2.5 h-2.5 rounded-full pulse-fire"></span>
+              <span id="server-status-text">ONLINE</span>
+            </span>
+            <span id="server-gamemode" class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-zinc-300">
+              DarkRP
+            </span>
+            <span class="text-xs text-zinc-400">
+              Автообновление через <strong id="auto-refresh-countdown" class="text-orange-400 tabular-nums">15</strong> сек
+            </span>
+          </div>
+
+          <h2 id="server-name" class="font-cond text-2xl sm:text-3xl font-bold text-white leading-tight break-words">
+            [RU] Огненный DarkRP | БАНДА • Быстрая загрузка
+          </h2>
+
+          <div class="flex flex-wrap items-center gap-2.5 pt-1">
+            <div class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-black/50 border border-orange-500/40 font-mono text-sm sm:text-base text-orange-200 select-all">
+              <svg class="w-4 h-4 text-orange-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/>
+              </svg>
+              <span id="server-ip">46.174.50.145:27020</span>
+            </div>
+
+            <button id="btn-copy-ip" class="btn-dark px-4 py-2 rounded-xl text-sm font-semibold inline-flex items-center gap-2">
+              <svg class="w-4 h-4 text-orange-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
+              </svg>
+              Скопировать IP
+            </button>
+
+            <a href="steam://connect/46.174.50.145:27020" class="btn-fire px-5 py-2 rounded-xl text-sm font-bold inline-flex items-center gap-2">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+              Подключиться
+            </a>
+
+            <button id="btn-manual-refresh" class="btn-dark px-3.5 py-2 rounded-xl text-sm font-semibold inline-flex items-center gap-1.5" title="Обновить данные сейчас">
+              <svg id="refresh-icon" class="w-4 h-4 text-orange-400 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+              </svg>
+              <span class="hidden sm:inline">Обновить</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Правая часть: мини-карточки метрик -->
+        <div class="grid grid-cols-3 gap-3 shrink-0 lg:min-w-[330px]">
+          <div class="rounded-xl bg-black/45 border border-orange-500/25 p-3 text-center">
+            <div class="text-[11px] uppercase tracking-wider text-zinc-400 mb-1">Карта</div>
+            <div id="server-map" class="font-mono text-xs sm:text-sm font-bold text-orange-300 truncate" title="rp_bangclaw">rp_bangclaw</div>
+          </div>
+          <div class="rounded-xl bg-black/45 border border-orange-500/25 p-3 text-center">
+            <div class="text-[11px] uppercase tracking-wider text-zinc-400 mb-1">Пинг</div>
+            <div class="font-cond text-lg sm:text-xl font-bold text-white"><span id="server-ping" class="tabular-nums">28</span> <span class="text-xs text-orange-400 font-normal">мс</span></div>
+          </div>
+          <div class="rounded-xl bg-black/45 border border-orange-500/25 p-3 text-center">
+            <div class="text-[11px] uppercase tracking-wider text-zinc-400 mb-1">Аптайм</div>
+            <div id="server-uptime" class="font-mono text-xs sm:text-sm font-bold text-white tabular-nums">14ч 22м</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Прогресс-бар слотов -->
+      <div class="relative z-10 mt-6 pt-5 border-t border-orange-500/20">
+        <div class="flex items-end justify-between mb-2">
+          <div>
+            <span class="text-xs uppercase tracking-wider text-zinc-400 font-semibold">Заполненность сервера</span>
+          </div>
+          <div class="font-cond text-xl sm:text-2xl font-bold tabular-nums">
+            <span id="online-count" class="text-orange-400">24</span>
+            <span class="text-zinc-500 text-base">/</span>
+            <span id="max-slots" class="text-white">64</span>
+            <span id="slots-percent" class="ml-2 text-xs font-mono px-2 py-0.5 rounded-md bg-orange-500/15 text-orange-300">38%</span>
+          </div>
+        </div>
+        <div class="w-full h-3.5 rounded-full bg-black/65 border border-orange-500/30 overflow-hidden p-0.5">
+          <div id="slots-bar" class="slot-bar-fill h-full rounded-full transition-all duration-500" style="width: 38%;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ОСНОВНАЯ ЗОНА: ТАБЛИЦА ИГРОКОВ + WATCHLIST -->
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+
+      <!-- ТАБЛИЦА ИГРОКОВ ОНЛАЙН (2 колонки на XL) -->
+      <section class="xl:col-span-2 neon-card p-5 sm:p-6 flex flex-col">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div>
+            <h3 class="font-cond text-xl sm:text-2xl font-bold text-white tracking-wide flex items-center gap-2">
+              <span class="w-2.5 h-6 rounded-sm bg-gradient-to-b from-amber-400 to-orange-600 inline-block shadow-[0_0_12px_#ff5e00]"></span>
+              Игроки онлайн
+            </h3>
+            <p class="text-xs text-zinc-400 mt-0.5">Таймеры сессий тикают каждую секунду, общее время сохраняется в браузере</p>
+          </div>
+
+          <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/45 border border-orange-500/30 cursor-pointer hover:border-orange-400 transition-colors self-start sm:self-auto">
+            <input id="filter-favorites" type="checkbox" class="accent-orange-500 w-4 h-4 rounded cursor-pointer" />
+            <span class="text-xs sm:text-sm font-medium text-orange-100">Только избранные</span>
+          </label>
+        </div>
+
+        <!-- Поиск и сортировка -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+          <div class="sm:col-span-2 relative">
+            <svg class="w-4 h-4 text-orange-400/70 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+            </svg>
+            <input id="search-input" type="text" placeholder="Поиск игрока по нику..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-black/55 border border-orange-500/30 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-500/20 transition-all" />
+          </div>
+
+          <select id="sort-select" class="px-3.5 py-2.5 rounded-xl bg-black/55 border border-orange-500/30 text-sm text-orange-100 focus:outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-500/20 cursor-pointer">
+            <option value="session_desc" class="bg-zinc-950">Сортировка: По сессии</option>
+            <option value="total_desc" class="bg-zinc-950">Сортировка: Всего наиграно</option>
+            <option value="score_desc" class="bg-zinc-950">Сортировка: По счёту</option>
+            <option value="name_asc" class="bg-zinc-950">Сортировка: По нику (А-Я)</option>
+          </select>
+        </div>
+
+        <!-- Адаптивная таблица -->
+        <div class="overflow-x-auto -mx-2 px-2">
+          <table class="w-full text-left border-collapse min-w-[560px]">
+            <thead>
+              <tr class="border-b border-orange-500/25 text-[11px] uppercase tracking-wider text-orange-300/80">
+                <th class="py-3 pl-3 pr-2 font-semibold">Игрок</th>
+                <th class="py-3 px-2 font-semibold text-center">Счёт</th>
+                <th class="py-3 px-2 font-semibold text-right">Текущая сессия</th>
+                <th class="py-3 px-2 font-semibold text-right">Всего наиграно</th>
+                <th class="py-3 pl-2 pr-3 font-semibold text-center w-16">Избр.</th>
+              </tr>
+            </thead>
+            <tbody id="players-tbody" class="divide-y divide-white/5 text-sm">
+              <!-- Заполняется из JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <div id="empty-players" class="hidden py-10 text-center text-zinc-400 text-sm">
+          По вашему фильтру игроков не найдено.
+        </div>
+      </section>
+
+      <!-- ПАНЕЛЬ ОТСЛЕЖИВАНИЯ (WATCHLIST) -->
+      <aside class="neon-card p-5 sm:p-6 flex flex-col gap-4">
+        <div>
+          <h3 class="font-cond text-xl sm:text-2xl font-bold text-white tracking-wide flex items-center gap-2">
+            <span class="w-2.5 h-6 rounded-sm bg-gradient-to-b from-amber-400 to-orange-600 inline-block shadow-[0_0_12px_#ff5e00]"></span>
+            Отслеживание
+          </h3>
+          <p class="text-xs text-zinc-400 mt-0.5">Добавьте ник друга, чтобы видеть статус и накопленное время</p>
+        </div>
+
+        <form id="watchlist-form" class="flex gap-2">
+          <input id="watchlist-input" type="text" maxlength="32" placeholder="Ник игрока..." class="flex-1 min-w-0 px-3.5 py-2 rounded-xl bg-black/55 border border-orange-500/30 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-orange-400" />
+          <button type="submit" class="btn-fire px-4 py-2 rounded-xl text-sm font-bold shrink-0">
+            + Добавить
+          </button>
+        </form>
+
+        <div id="watchlist-container" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
+          <!-- Заполняется из JS -->
+        </div>
+      </aside>
+    </div>
+
+    <!-- ФУТЕР -->
+    <footer class="text-center text-xs text-zinc-500 pt-2 pb-4">
+      МОНИТОРИНГ БАНДЫ ОДНОКЛАССНИКИ • <span class="text-orange-400/80 font-mono">46.174.50.145:27020</span> • Статистика времени и избранные игроки сохраняются локально в вашем браузере
+    </footer>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: НАСТРОЙКИ API -->
+  <div id="api-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="neon-card neon-card-shimmer w-full max-w-lg p-6 space-y-4">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h3 class="font-cond text-2xl font-bold text-white">Настройки API / Прокси</h3>
+          <p class="text-xs text-orange-300/80 mt-0.5">Подключение реальных данных сервера Garry's Mod</p>
+        </div>
+        <button id="btn-close-api" class="p-1.5 rounded-lg bg-white/5 hover:bg-orange-500/20 text-zinc-300 hover:text-white transition-colors" aria-label="Закрыть">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-orange-500/10 border border-orange-500/30 text-xs sm:text-sm text-orange-100/90 leading-relaxed space-y-2">
+        <p>
+          <strong>Почему по умолчанию работает демо-режим?</strong> Браузеры из соображений безопасности не умеют отправлять прямые UDP-запросы (протокол Valve <code class="px-1 py-0.5 rounded bg-black/40 text-orange-300">A2S_INFO / A2S_PLAYER</code>) напрямую на игровой порт <code class="px-1 py-0.5 rounded bg-black/40 text-orange-300">27020</code>.
+        </p>
+        <p class="text-xs text-orange-200/80">
+          Чтобы получать реальный онлайн, укажите URL вашего HTTP-прокси (например, на Node.js с пакетом <code class="text-orange-300">gamedig</code>), который возвращает JSON в формате: <code class="text-orange-300">{ name, map, ping, maxPlayers, players: [{ name, score, time }] }</code>.
+        </p>
+      </div>
+
+      <div class="space-y-2">
+        <label for="api-url-input" class="block text-xs uppercase tracking-wider text-zinc-400 font-semibold">URL прокси / API</label>
+        <input id="api-url-input" type="url" placeholder="https://your-proxy.example.com/gmod?ip=46.174.50.145:27020" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-orange-500/35 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-orange-400" />
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+        <button id="btn-reset-demo" class="btn-dark px-4 py-2 rounded-xl text-sm font-semibold">
+          Вернуть демо-режим
+        </button>
+        <div class="flex gap-2">
+          <button id="btn-save-api" class="btn-fire px-5 py-2 rounded-xl text-sm font-bold">
+            Сохранить и подключить
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- КОНТЕЙНЕР ДЛЯ УВЕДОМЛЕНИЙ (TOAST) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-xs w-full pointer-events-none px-2"></div>
+
+  <script>
+    (() => {
+      // ============================================================
+      // 1. КОНСТАНТЫ И ХРАНИЛИЩЕ LOCALSTORAGE
+      // ============================================================
+      const SERVER_IP = "46.174.50.145:27020";
+      const STORAGE_KEYS = {
+        totalTimes: "gmod_monitor_total_times_v1",
+        watchlist: "gmod_monitor_watchlist_v1",
+        apiUrl: "gmod_monitor_api_url_v1"
+      };
+
+      const DEMO_NICKNAMES = [
+        "БАНДИТ_228", "Огонёк", "KOT_B_TAIIKAX", "ПивнойБарон", "DarkStalker",
+        "СнайперИзКустов", "vanya_pro", "Shaman_RP", "Механик_Саня", "GmodLegend",
+        "ТихийОмут", "RedFox", "БратваНеСпит", "Mr.Pivo", "NeOn_Drift",
+        "Командир_ОМОН", "Zloy_Admin", "Артём_99", "ShadowRunner", "Vortex",
+        "ДядяВова", "CyberKoshka", "BandaBoss", "NoScope_King", "Капитан_Борщ",
+        "RustyPipe", "Ок_Бро", "Serega_2007", "FireStarter", "Димон_Огонь"
+      ];
+
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function saveJSON(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch (e) {
+          console.warn("Ошибка сохранения localStorage:", e);
+        }
+      }
+
+      // Состояние приложения
+      const state = {
+        apiUrl: localStorage.getItem(STORAGE_KEYS.apiUrl) || "",
+        totalTimes: loadJSON(STORAGE_KEYS.totalTimes, {}), // { nick: seconds }
+        watchlist: loadJSON(STORAGE_KEYS.watchlist, ["БАНДИТ_228", "ПивнойБарон"]),
+        server: {
+          name: "[RU] Огненный DarkRP | БАНДА • Быстрая загрузка",
+          map: "rp_bangclaw",
+          gamemode: "DarkRP",
+          ping: 28,
+          maxPlayers: 64,
+          uptimeSec: 14 * 3600 + 22 * 60 + 18,
+          online: true
+        },
+        players: [], // { name, score, sessionSec }
+        autoRefreshIn: 15,
+        filters: {
+          search: "",
+          onlyFavorites: false,
+          sortBy: "session_desc"
+        }
+      };
+
+      // ============================================================
+      // 2. УТИЛИТЫ ФОРМАТИРОВАНИЯ И УВЕДОМЛЕНИЙ
+      // ============================================================
+      function formatHMS(totalSeconds) {
+        const s = Math.max(0, Math.floor(totalSeconds));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const sec = s % 60;
+        return [h, m, sec].map(v => String(v).padStart(2, "0")).join(":");
+      }
+
+      function formatShortDuration(totalSeconds) {
+        const s = Math.max(0, Math.floor(totalSeconds));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        if (h > 0) return `${h}ч ${m}м`;
+        return `${m}м ${s % 60}с`;
+      }
+
+      function showToast(message, type = "info") {
+        const container = document.getElementById("toast-container");
+        const el = document.createElement("div");
+        const accent = type === "error"
+          ? "border-red-500/70 bg-red-950/90 text-red-100"
+          : "border-orange-500/70 bg-zinc-950/95 text-orange-100";
+        el.className = `toast-item pointer-events-auto px-4 py-3 rounded-xl border shadow-[0_10px_30px_rgba(0,0,0,0.65)] text-xs sm:text-sm font-medium flex items-center gap-2.5 ${accent}`;
+        el.innerHTML = `
+          <span class="w-2 h-2 rounded-full ${type === "error" ? "bg-red-500" : "bg-orange-500"} shrink-0"></span>
+          <span>${message}</span>
+        `;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = "0";
+          el.style.transform = "translateY(10px)";
+          el.style.transition = "all 0.25s ease";
+          setTimeout(() => el.remove(), 260);
+        }, 2800);
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, ch => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[ch]));
+      }
+
+      // Копирование IP (надёжный fallback для iframe)
+      function copyText(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast(`IP скопирован: ${text}`);
+        } catch {
+          showToast("Не удалось скопировать IP", "error");
+        }
+        document.body.removeChild(ta);
+      }
+
+      // ============================================================
+      // 3. ИНИЦИАЛИЗАЦИЯ И ОБНОВЛЕНИЕ ДАННЫХ (ДЕМО / API)
+      // ============================================================
+      function initDemoPlayers() {
+        const shuffled = [...DEMO_NICKNAMES].sort(() => Math.random() - 0.5);
+        const count = 24;
+        state.players = shuffled.slice(0, count).map(name => {
+          const sessionSec = Math.floor(Math.random() * 11500) + 120;
+          if (!state.totalTimes[name]) {
+            state.totalTimes[name] = sessionSec + Math.floor(Math.random() * 65000);
+          }
+          return {
+            name,
+            score: Math.floor(Math.random() * 48) - 2,
+            sessionSec
+          };
+        });
+        saveJSON(STORAGE_KEYS.totalTimes, state.totalTimes);
+      }
+
+      function simulateDemoTickRefresh() {
+        // Небольшое изменение пинга
+        state.server.ping = Math.max(14, Math.min(68, state.server.ping + Math.floor(Math.random() * 7) - 3));
+
+        // 1-2 игрока могут зайти или выйти для живости
+        if (Math.random() > 0.35 && state.players.length > 14) {
+          const idx = Math.floor(Math.random() * state.players.length);
+          const left = state.players.splice(idx, 1)[0];
+          if (state.watchlist.includes(left.name)) {
+            showToast(`${left.name} вышел с сервера`);
+          }
+        }
+        if (Math.random() > 0.3 && state.players.length < 40) {
+          const onlineSet = new Set(state.players.map(p => p.name));
+          const candidates = DEMO_NICKNAMES.filter(n => !onlineSet.has(n));
+          if (candidates.length > 0) {
+            const name = candidates[Math.floor(Math.random() * candidates.length)];
+            if (!state.totalTimes[name]) state.totalTimes[name] = 0;
+            state.players.push({ name, score: 0, sessionSec: 1 });
+            if (state.watchlist.includes(name)) {
+              showToast(`${name} зашёл на сервер!`);
+            }
+          }
+        }
+
+        // Обновление фрагов
+        state.players.forEach(p => {
+          if (Math.random() > 0.6) p.score += Math.floor(Math.random() * 3);
+        });
+      }
+
+      async function fetchServerData(manual = false) {
+        const icon = document.getElementById("refresh-icon");
+        if (icon) icon.style.transform = "rotate(360deg)";
+        setTimeout(() => { if (icon) icon.style.transform = "rotate(0deg)"; }, 450);
+
+        if (!state.apiUrl) {
+          simulateDemoTickRefresh();
+          updateUI();
+          if (manual) showToast("Демо-данные обновлены");
+          state.autoRefreshIn = 15;
+          return;
+        }
+
+        try {
+          const res = await fetch(state.apiUrl, { cache: "no-store" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+
+          state.server.online = true;
+          state.server.name = data.name || state.server.name;
+          state.server.map = data.map || state.server.map;
+          state.server.ping = typeof data.ping === "number" ? data.ping : state.server.ping;
+          state.server.maxPlayers = data.maxPlayers || state.server.maxPlayers;
+
+          if (Array.isArray(data.players)) {
+            state.players = data.players.map(p => {
+              const name = p.name || "Без ника";
+              const sessionSec = Math.floor(p.time || p.sessionSec || 0);
+              if (!state.totalTimes[name] || state.totalTimes[name] < sessionSec) {
+                state.totalTimes[name] = sessionSec;
+              }
+              return { name, score: Number(p.score || 0), sessionSec };
+            });
+          }
+
+          document.getElementById("mode-badge").textContent = "ПОДКЛЮЧЕНО К ВАШЕМУ API";
+          if (manual) showToast("Данные получены с прокси API");
+        } catch (err) {
+          console.error(err);
+          showToast("Ошибка запроса к API, проверьте URL и CORS", "error");
+        } finally {
+          state.autoRefreshIn = 15;
+          updateUI();
+        }
+      }
+
+      // ============================================================
+      // 4. ОТРИСОВКА ИНТЕРФЕЙСА
+      // ============================================================
+      function updateServerCard() {
+        document.getElementById("server-name").textContent = state.server.name;
+        document.getElementById("server-map").textContent = state.server.map;
+        document.getElementById("server-map").title = state.server.map;
+        document.getElementById("server-ping").textContent = state.server.ping;
+        document.getElementById("server-uptime").textContent = formatShortDuration(state.server.uptimeSec);
+
+        const count = state.players.length;
+        const max = state.server.maxPlayers;
+        const pct = Math.min(100, Math.round((count / Math.max(1, max)) * 100));
+
+        document.getElementById("online-count").textContent = count;
+        document.getElementById("max-slots").textContent = max;
+        document.getElementById("slots-percent").textContent = `${pct}%`;
+        document.getElementById("slots-bar").style.width = `${pct}%`;
+        document.getElementById("auto-refresh-countdown").textContent = state.autoRefreshIn;
+      }
+
+      function getFilteredPlayers() {
+        const q = state.filters.search.trim().toLowerCase();
+        const favSet = new Set(state.watchlist);
+
+        let list = state.players.filter(p => {
+          if (q && !p.name.toLowerCase().includes(q)) return false;
+          if (state.filters.onlyFavorites && !favSet.has(p.name)) return false;
+          return true;
+        });
+
+        switch (state.filters.sortBy) {
+          case "total_desc":
+            list.sort((a, b) => (state.totalTimes[b.name] || 0) - (state.totalTimes[a.name] || 0));
+            break;
+          case "score_desc":
+            list.sort((a, b) => b.score - a.score);
+            break;
+          case "name_asc":
+            list.sort((a, b) => a.name.localeCompare(b.name, "ru"));
+            break;
+          default:
+            list.sort((a, b) => b.sessionSec - a.sessionSec);
+        }
+        return list;
+      }
+
+      function renderPlayersTable() {
+        const tbody = document.getElementById("players-tbody");
+        const emptyEl = document.getElementById("empty-players");
+        const list = getFilteredPlayers();
+        const favSet = new Set(state.watchlist);
+
+        if (list.length === 0) {
+          tbody.innerHTML = "";
+          emptyEl.classList.remove("hidden");
+          return;
+        }
+        emptyEl.classList.add("hidden");
+
+        tbody.innerHTML = list.map(p => {
+          const isFav = favSet.has(p.name);
+          const total = state.totalTimes[p.name] || p.sessionSec;
+          return `
+            <tr class="player-row">
+              <td class="py-3 pl-3 pr-2 font-medium text-white">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-2 h-2 rounded-full bg-orange-500 shadow-[0_0_8px_#ff5e00] shrink-0"></span>
+                  <span class="truncate max-w-[180px] sm:max-w-[240px]">${escapeHtml(p.name)}</span>
+                </div>
+              </td>
+              <td class="py-3 px-2 text-center font-mono text-orange-200 tabular-nums">${p.score}</td>
+              <td class="py-3 px-2 text-right font-mono text-orange-400 font-semibold tabular-nums">${formatHMS(p.sessionSec)}</td>
+              <td class="py-3 px-2 text-right font-mono text-zinc-300 tabular-nums">${formatHMS(total)}</td>
+              <td class="py-3 pl-2 pr-3 text-center">
+                <button data-fav-toggle="${escapeHtml(p.name)}" class="p-1.5 rounded-lg hover:bg-orange-500/20 transition-colors" title="${isFav ? "Убрать из избранного" : "В избранное"}">
+                  <svg class="w-5 h-5 ${isFav ? "text-amber-400 fill-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.7)]" : "text-zinc-500 hover:text-orange-300"}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
+                  </svg>
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      function renderWatchlist() {
+        const container = document.getElementById("watchlist-container");
+        if (state.watchlist.length === 0) {
+          container.innerHTML = `<div class="text-xs text-zinc-500 text-center py-6 border border-dashed border-orange-500/25 rounded-xl">Список отслеживания пуст</div>`;
+          return;
+        }
+
+        const onlineMap = new Map(state.players.map(p => [p.name, p]));
+        container.innerHTML = state.watchlist.map(name => {
+          const onlinePlayer = onlineMap.get(name);
+          const total = state.totalTimes[name] || 0;
+          return `
+            <div class="p-3 rounded-xl bg-black/45 border ${onlinePlayer ? "border-orange-500/50 shadow-[0_0_16px_rgba(255,94,0,0.12)]" : "border-white/10"} flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full ${onlinePlayer ? "bg-orange-500 shadow-[0_0_8px_#ff5e00]" : "bg-zinc-600"} shrink-0"></span>
+                  <span class="font-semibold text-sm text-white truncate">${escapeHtml(name)}</span>
+                </div>
+                <div class="text-[11px] mt-1 font-mono ${onlinePlayer ? "text-orange-300" : "text-zinc-500"}">
+                  ${onlinePlayer ? `ONLINE • ${formatHMS(onlinePlayer.sessionSec)}` : "OFFLINE"}
+                  <span class="text-zinc-500 ml-1">• всего ${formatShortDuration(total)}</span>
+                </div>
+              </div>
+              <button data-remove-watch="${escapeHtml(name)}" class="p-1.5 rounded-lg text-zinc-500 hover:text-red-400 hover:bg-red-500/10 transition-colors shrink-0" title="Удалить из списка">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+              </button>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function updateUI() {
+        updateServerCard();
+        renderPlayersTable();
+        renderWatchlist();
+      }
+
+      function toggleFavorite(name) {
+        const idx = state.watchlist.indexOf(name);
+        if (idx >= 0) {
+          state.watchlist.splice(idx, 1);
+          showToast(`${name} убран из избранного`);
+        } else {
+          state.watchlist.unshift(name);
+          showToast(`${name} добавлен в отслеживание`);
+        }
+        saveJSON(STORAGE_KEYS.watchlist, state.watchlist);
+        updateUI();
+      }
+
+      // ============================================================
+      // 5. АТМОСФЕРНЫЙ CANVAS С ИСКРАМИ / ОГОНЬКАМИ (EMBERS)
+      // ============================================================
+      const canvas = document.getElementById("embers-canvas");
+      const ctx = canvas.getContext("2d");
+      let embersEnabled = true;
+      let embers = [];
+      let mouse = { x: window.innerWidth / 2, y: window.innerHeight / 2, active: false };
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+
+      function createEmber(randomY = false) {
+        const colors = ["#ff5e00", "#ff7b00", "#ffae00", "#ff3d00", "#fff3d6"];
+        return {
+          x: Math.random() * canvas.width,
+          y: randomY ? Math.random() * canvas.height : canvas.height + Math.random() * 40,
+          r: Math.random() * 3.2 + 0.8,
+          vy: -(Math.random() * 1.4 + 0.45),
+          vx: (Math.random() - 0.5) * 0.65,
+          life: Math.random() * 0.6 + 0.4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          wobble: Math.random() * Math.PI * 2
+        };
+      }
+
+      function initEmbers() {
+        embers = [];
+        const total = Math.min(95, Math.floor((window.innerWidth * window.innerHeight) / 14000));
+        for (let i = 0; i < total; i++) embers.push(createEmber(true));
+      }
+
+      function animateEmbers() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (embersEnabled) {
+          for (let i = 0; i < embers.length; i++) {
+            const e = embers[i];
+            e.wobble += 0.03;
+            e.x += e.vx + Math.sin(e.wobble) * 0.25;
+            e.y += e.vy;
+
+            // Реакция на мышь
+            if (mouse.active) {
+              const dx = e.x - mouse.x;
+              const dy = e.y - mouse.y;
+              const dist = Math.sqrt(dx * dx + dy * dy);
+              if (dist < 130 && dist > 0) {
+                const force = (130 - dist) / 130;
+                e.x += (dx / dist) * force * 1.8;
+                e.y += (dy / dist) * force * 1.2;
+              }
+            }
+
+            if (e.y < -20 || e.x < -20 || e.x > canvas.width + 20) {
+              embers[i] = createEmber(false);
+            }
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+            ctx.fillStyle = e.color;
+            ctx.shadowBlur = e.r * 5;
+            ctx.shadowColor = e.color;
+            ctx.globalAlpha = Math.max(0.15, Math.min(0.95, (e.y / canvas.height) * e.life + 0.15));
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+        requestAnimationFrame(animateEmbers);
+      }
+
+      // ============================================================
+      // 6. ОБРАБОТЧИКИ СОБЫТИЙ
+      // ============================================================
+      document.getElementById("btn-copy-ip").addEventListener("click", () => copyText(SERVER_IP));
+      document.getElementById("btn-manual-refresh").addEventListener("click", () => fetchServerData(true));
+
+      document.getElementById("search-input").addEventListener("input", e => {
+        state.filters.search = e.target.value;
+        renderPlayersTable();
+      });
+
+      document.getElementById("filter-favorites").addEventListener("change", e => {
+        state.filters.onlyFavorites = e.target.checked;
+        renderPlayersTable();
+      });
+
+      document.getElementById("sort-select").addEventListener("change", e => {
+        state.filters.sortBy = e.target.value;
+        renderPlayersTable();
+      });
+
+      document.getElementById("players-tbody").addEventListener("click", e => {
+        const btn = e.target.closest("[data-fav-toggle]");
+        if (btn) toggleFavorite(btn.getAttribute("data-fav-toggle"));
+      });
+
+      document.getElementById("watchlist-container").addEventListener("click", e => {
+        const btn = e.target.closest("[data-remove-watch]");
+        if (btn) toggleFavorite(btn.getAttribute("data-remove-watch"));
+      });
+
+      document.getElementById("watchlist-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const input = document.getElementById("watchlist-input");
+        const nick = input.value.trim();
+        if (!nick) return;
+        if (!state.watchlist.includes(nick)) {
+          state.watchlist.unshift(nick);
+          saveJSON(STORAGE_KEYS.watchlist, state.watchlist);
+          showToast(`Добавлен в отслеживание: ${nick}`);
+          updateUI();
+        } else {
+          showToast("Этот ник уже в списке", "error");
+        }
+        input.value = "";
+      });
+
+      // Эффекты
+      document.getElementById("toggle-embers").addEventListener("change", e => {
+        embersEnabled = e.target.checked;
+        canvas.style.opacity = embersEnabled ? "1" : "0";
+        document.getElementById("floating-layer").style.opacity = embersEnabled ? "1" : "0";
+        document.getElementById("waves-layer").style.opacity = embersEnabled ? "" : "0";
+      });
+
+      document.getElementById("glow-range").addEventListener("input", e => {
+        document.documentElement.style.setProperty("--glow-intensity", e.target.value);
+      });
+
+      // Модальное окно API
+      const apiModal = document.getElementById("api-modal");
+      const apiInput = document.getElementById("api-url-input");
+      document.getElementById("btn-open-api").addEventListener("click", () => {
+        apiInput.value = state.apiUrl;
+        apiModal.classList.remove("hidden");
+        apiModal.classList.add("flex");
+      });
+      function closeApiModal() {
+        apiModal.classList.add("hidden");
+        apiModal.classList.remove("flex");
+      }
+      document.getElementById("btn-close-api").addEventListener("click", closeApiModal);
+      apiModal.addEventListener("click", e => {
+        if (e.target === apiModal) closeApiModal();
+      });
+      document.getElementById("btn-save-api").addEventListener("click", () => {
+        state.apiUrl = apiInput.value.trim();
+        localStorage.setItem(STORAGE_KEYS.apiUrl, state.apiUrl);
+        closeApiModal();
+        if (state.apiUrl) {
+          fetchServerData(true);
+        } else {
+          document.getElementById("mode-badge").textContent = "ДЕМО-СИМУЛЯЦИЯ • ЖИВЫЕ ТАЙМЕРЫ";
+          showToast("Включён демо-режим");
+        }
+      });
+      document.getElementById("btn-reset-demo").addEventListener("click", () => {
+        state.apiUrl = "";
+        apiInput.value = "";
+        localStorage.removeItem(STORAGE_KEYS.apiUrl);
+        document.getElementById("mode-badge").textContent = "ДЕМО-СИМУЛЯЦИЯ • ЖИВЫЕ ТАЙМЕРЫ";
+        closeApiModal();
+        initDemoPlayers();
+        updateUI();
+        showToast("Возвращён демо-режим");
+      });
+
+      // Мышь и ресайз
+      window.addEventListener("mousemove", e => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+        mouse.active = true;
+      });
+      window.addEventListener("mouseleave", () => { mouse.active = false; });
+      window.addEventListener("resize", () => {
+        resizeCanvas();
+        initEmbers();
+      });
+
+      // ============================================================
+      // 7. ЗАПУСК ПРИЛОЖЕНИЯ И СЕКУНДНЫЙ ТИК ТАЙМЕРОВ
+      // ============================================================
+      window.onload = () => {
+        resizeCanvas();
+        initEmbers();
+        animateEmbers();
+
+        if (state.apiUrl) {
+          document.getElementById("mode-badge").textContent = "ПОДКЛЮЧЕНО К ВАШЕМУ API";
+          fetchServerData(false);
+        } else {
+          initDemoPlayers();
+          updateUI();
+        }
+
+        let saveCounter = 0;
+        setInterval(() => {
+          state.server.uptimeSec += 1;
+          state.players.forEach(p => {
+            p.sessionSec += 1;
+            state.totalTimes[p.name] = (state.totalTimes[p.name] || 0) + 1;
+          });
+
+          saveCounter++;
+          if (saveCounter >= 5) {
+            saveCounter = 0;
+            saveJSON(STORAGE_KEYS.totalTimes, state.totalTimes);
+          }
+
+          state.autoRefreshIn -= 1;
+          if (state.autoRefreshIn <= 0) {
+            fetchServerData(false);
+          } else {
+            updateUI();
+          }
+        }, 1000);
+      };
+    })();
+  </script>
+</body>
+</html>
